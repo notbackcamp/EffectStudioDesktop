@@ -1,0 +1,8 @@
+Effect Studio Desktop 1.8.2 → 1.8.3
+
+1. Закройте Effect Studio.
+2. Распакуйте этот ZIP поверх папки версии 1.8.2, где находится Start.cmd.
+3. Подтвердите замену совпавших файлов. Настройки, пресеты и резервные копии не удаляйте.
+4. Запустите Start.cmd, заново соберите и установите VPK.
+
+Update an existing 1.8.2 install only. Extract over the directory containing Start.cmd, then rebuild your VPK.

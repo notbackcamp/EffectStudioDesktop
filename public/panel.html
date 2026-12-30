@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Effect Studio – ItemSettings</title>
+    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="panel-tweaks.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Effect Studio</strong><span>Панель</span>
+      <div class="tools">
+        <button id="install" disabled title="Сначала создайте VPK"></button><button id="build"></button
+        ><button id="presets"></button><button id="account"></button><button id="notice" aria-label="Состояние"></button
+        ><button id="lang" title="Язык редактора"></button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <nav></nav>
+        <section id="pick">
+          <button id="toggle" aria-expanded="false" aria-controls="fold"></button>
+          <div id="fold" inert>
+            <div>
+              <input id="find" placeholder="Герой или аркана" type="search" autocomplete="off" />
+              <div id="heroFilters">
+                <select id="heroAttribute" aria-label="Основной атрибут героя"></select>
+                <button id="arcsOnly" type="button" aria-pressed="false">С арканой</button>
+              </div>
+              <div id="heroes"></div>
+            </div>
+          </div>
+          <div id="art"></div>
+        </section>
+      </aside>
+      <div id="content"><p>Загрузка каталога…</p></div>
+    </main>
+    <dialog>
+      <div class="title">
+        <h2></h2>
+        <button id="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="panel.mjs"></script>
+  </body>
+</html>

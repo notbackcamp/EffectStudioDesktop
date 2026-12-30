@@ -1,0 +1,28 @@
+{
+  "name": "dota-effect-studio",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Dota 2 model patcher, VPK builder and embeddable widget API",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "electron desktop.cjs",
+    "test": "node --test tests/*.test.mjs",
+    "site-key": "node tools/site-key.mjs",
+    "doctor": "node tools/doctor.mjs",
+    "build:viewer": "node tools/build-viewer.mjs",
+    "db:import": "node tools/sqlite-import.mjs"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "dota-loadout": "0.1.0",
+    "three": "0.186.1"
+  },
+  "license": "AGPL-3.0-only"
+}

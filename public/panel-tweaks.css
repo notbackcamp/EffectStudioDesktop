@@ -1,0 +1,41 @@
+
+.tweaksPanel { display:grid; gap:16px; }
+.tweaksPanel .tweakToolbar { height:auto; position:static; padding:0; border:0; background:none; backdrop-filter:none; display:flex; flex-wrap:wrap; gap:14px; align-items:start; justify-content:space-between; }
+.tweakHeading h2 { margin:0 0 6px; font-size:26px; letter-spacing:-.7px; }
+.tweakHeading p,.tweakNote { margin:0; color:#a0a0a0; font-size:13px; line-height:1.55; }
+.tweakControls { display:flex; gap:8px; align-items:center; }
+.tweakControls input { max-width:210px; height:36px; }
+.tweakSummary { align-self:start; justify-self:start; font-size:12px; color:#c8c8c8; background:#141414; border:1px solid #252525; border-radius:8px; padding:6px 11px; }
+.tweakCards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr)); gap:12px; align-items:stretch; }
+.tweakGroup { margin:12px 0 0; grid-column:1/-1; font-size:13px; color:#888; font-weight:600; }
+.tweakCard.card { display:grid; grid-template-columns:84px minmax(0,1fr); grid-template-rows:1fr auto; gap:12px; align-items:start; padding:14px; background:#101010; border:1px solid #282828; border-radius:14px; overflow:hidden; min-height:160px; }
+.tweakCard.card:hover { background:#151515; border-color:#454545; transform:none; }
+.tweakCard.card.tweakSelected { border-color:#00c77a; background:#0a1812; }
+.tweakArt { width:84px; aspect-ratio:1; border-radius:11px; background:radial-gradient(ellipse at 40% 15%,#39443f,#141916); position:relative; display:grid; place-items:center; overflow:hidden; }
+.tweakArt svg { width:35px; height:35px; color:#8fc7af; stroke-width:1.25; }
+.tweakArt img { display:block; width:100%;height:100%;object-fit:contain;background:#0e0e0e;position:absolute;inset:0; }
+.tweakInfo { display:grid; align-content:start; gap:5px; }
+.tweakInfo h4 { margin:0; font-size:14px; line-height:1.4; }
+.tweakOriginal { color:#929292; font-size:11px; line-height:1.35; }
+.tweakInfo p { margin:1px 0 3px; color:#c8c8c8; font-size:12px; line-height:1.43; }
+.tweakMeta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:#999; font-size:11px; }
+.tweakStatus { color:#b5b5b5; border:1px solid #414141; border-radius:6px; padding:2px 6px; }
+.tweakStatus.ready { color:#8ee4bb; border-color:#357655; }
+.tweakCard.card > .tweakToggle { display:inline-flex; grid-column:2; justify-self:end; justify-content:center; width:auto; min-width:105px; min-height:30px; gap:7px; padding:5px 12px; font-size:12px; text-align:center; border:1px solid #494949; background:#1b1b1b; border-radius:8px; }
+.tweakSelected.card > .tweakToggle { background:#e9f4ed; color:#111; border-color:#bbdcc8; }
+.tweakSelected.card > .tweakToggle:hover { background:#fff; color:#111; }
+@media(max-width:850px) { .tweakControls { width:100%; } .tweakControls input { max-width:none; flex:1; } }
+
+.tweakCard.card > .tweakToggle:hover { border-color:#81ae96; }
+
+.tweakSavedWarning:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:9px; color:#d5be91; background:#1b1710; border:1px solid #51432b; padding:9px 11px; border-radius:8px; font-size:12px; }
+.tweakSavedWarning button { padding:5px 10px; border-radius:6px; border:1px solid #665637; background:#211b11; color:#edddbd; font-size:12px; }
+.tweakEmpty { grid-column:1/-1; margin:4px 0; color:#a0a0a0; font-size:13px; }
+.minifyTabs:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.minifyTabs button{background:#151515;border:1px solid #303030;border-radius:8px;padding:8px 12px;color:#ccc;font-size:13px;transition:background .18s,color .18s}
+.minifyTabs button[aria-pressed=true]{background:#eee;color:#101010}
+.minifyTabs .minifyApply:not(:disabled){color:#73e7b6;border-color:#37624d}
+.minifyTabs button:disabled{opacity:.5}
+.minifyResult{font-size:12px;max-width:260px;overflow-wrap:anywhere}
+.tweakNote a{color:#8fdbbd}
+.tweakControls{flex-wrap:wrap}

@@ -1,0 +1,313 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0/win-x64",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {},
+    ".NETCoreApp,Version=v10.0/win-x64": {
+      "DotaAssetBridge/1.0.0": {
+        "dependencies": {
+          "ValveResourceFormat": "20.1.0"
+        },
+        "runtime": {
+          "DotaAssetBridge.dll": {}
+        }
+      },
+      "Blake3/3.0.2": {
+        "runtime": {
+          "lib/net8.0/Blake3.dll": {
+            "assemblyVersion": "3.0.0.0",
+            "fileVersion": "3.0.2.0"
+          }
+        }
+      },
+      "K4os.Compression.LZ4/1.3.8": {
+        "runtime": {
+          "lib/net6.0/K4os.Compression.LZ4.dll": {
+            "assemblyVersion": "1.3.8.0",
+            "fileVersion": "1.3.8.0"
+          }
+        }
+      },
+      "KeyValues2/0.8.0": {
+        "runtime": {
+          "lib/net9.0/Datamodel.NET.dll": {
+            "assemblyVersion": "1.2.0.0",
+            "fileVersion": "1.2.0.0"
+          }
+        }
+      },
+      "SharpGLTF.Core/1.0.6": {
+        "runtime": {
+          "lib/net10.0/SharpGLTF.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "SharpGLTF.Runtime/1.0.6": {
+        "dependencies": {
+          "SharpGLTF.Core": "1.0.6"
+        },
+        "runtime": {
+          "lib/net10.0/SharpGLTF.Runtime.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "SharpGLTF.Toolkit/1.0.6": {
+        "dependencies": {
+          "SharpGLTF.Runtime": "1.0.6"
+        },
+        "runtime": {
+          "lib/net10.0/SharpGLTF.Toolkit.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "SkiaSharp/4.151.1": {
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.151.1"
+        },
+        "runtime": {
+          "lib/net10.0/SkiaSharp.dll": {
+            "assemblyVersion": "4.151.0.0",
+            "fileVersion": "4.151.1.0"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32/4.151.1": {
+        "native": {
+          "runtimes/win-x64/native/libSkiaSharp.dll": {
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "System.IO.Hashing/10.0.10": {
+        "runtime": {
+          "lib/net10.0/System.IO.Hashing.dll": {
+            "assemblyVersion": "10.0.0.10",
+            "fileVersion": "10.0.1026.32716"
+          }
+        }
+      },
+      "TinyBCSharp/0.1.2": {
+        "runtime": {
+          "lib/net8.0/TinyBCSharp.dll": {
+            "assemblyVersion": "0.0.0.0",
+            "fileVersion": "0.1.2.0"
+          }
+        }
+      },
+      "TinyEXR.NET/1.1.0": {
+        "runtime": {
+          "lib/net8.0/TinyEXR.NET.dll": {
+            "assemblyVersion": "1.1.0.0",
+            "fileVersion": "1.1.0.0"
+          }
+        }
+      },
+      "ValveKeyValue/0.70.0.499": {
+        "runtime": {
+          "lib/net10.0/ValveKeyValue.dll": {
+            "assemblyVersion": "0.70.0.0",
+            "fileVersion": "0.70.0.499"
+          }
+        }
+      },
+      "ValvePak/5.0.2.177": {
+        "dependencies": {
+          "Blake3": "3.0.2",
+          "System.IO.Hashing": "10.0.10"
+        },
+        "runtime": {
+          "lib/net10.0/ValvePak.dll": {
+            "assemblyVersion": "5.0.2.0",
+            "fileVersion": "5.0.2.177"
+          }
+        }
+      },
+      "Vortice.SPIRV/1.0.5": {
+        "runtime": {
+          "lib/net10.0/Vortice.SPIRV.dll": {
+            "assemblyVersion": "1.0.5.0",
+            "fileVersion": "1.0.5.0"
+          }
+        }
+      },
+      "Vortice.SpirvCross/1.5.4": {
+        "dependencies": {
+          "Vortice.SPIRV": "1.0.5"
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.SpirvCross.dll": {
+            "assemblyVersion": "1.5.4.0",
+            "fileVersion": "1.5.4.0"
+          }
+        },
+        "native": {
+          "runtimes/win-x64/native/spirv-cross.dll": {
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "ZstdSharp.Port/0.8.8": {
+        "runtime": {
+          "lib/net9.0/ZstdSharp.dll": {
+            "assemblyVersion": "0.8.8.0",
+            "fileVersion": "0.8.8.0"
+          }
+        }
+      },
+      "ValveResourceFormat/20.1.0": {
+        "dependencies": {
+          "K4os.Compression.LZ4": "1.3.8",
+          "KeyValues2": "0.8.0",
+          "SharpGLTF.Toolkit": "1.0.6",
+          "SkiaSharp": "4.151.1",
+          "System.IO.Hashing": "10.0.10",
+          "TinyBCSharp": "0.1.2",
+          "TinyEXR.NET": "1.1.0",
+          "ValveKeyValue": "0.70.0.499",
+          "ValvePak": "5.0.2.177",
+          "Vortice.SpirvCross": "1.5.4",
+          "ZstdSharp.Port": "0.8.8"
+        },
+        "runtime": {
+          "ValveResourceFormat.dll": {
+            "assemblyVersion": "20.1.0.0",
+            "fileVersion": "20.1.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DotaAssetBridge/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Blake3/3.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-THvWhdj8ErSdrGamTqjshCU1ImANfr7ieKY6eFqeMsRenvXEKut9qGm5/MA4SUk8IYvAahf67jSh0yVj9jTPzg==",
+      "path": "blake3/3.0.2",
+      "hashPath": "blake3.3.0.2.nupkg.sha512"
+    },
+    "K4os.Compression.LZ4/1.3.8": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LhwlPa7c1zs1OV2XadMtAWdImjLIsqFJPoRcIWAadSRn0Ri1DepK65UbWLPmt4riLqx2d40xjXRk0ogpqNtK7g==",
+      "path": "k4os.compression.lz4/1.3.8",
+      "hashPath": "k4os.compression.lz4.1.3.8.nupkg.sha512"
+    },
+    "KeyValues2/0.8.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-B6QSRGR32KJibr4XiVTUW2taJmVMNwhhREFtZ8WUg/bEv8hwOlLDAcUpPgZVewTplR2T1Tl0J5o4ZkwPt7aOiA==",
+      "path": "keyvalues2/0.8.0",
+      "hashPath": "keyvalues2.0.8.0.nupkg.sha512"
+    },
+    "SharpGLTF.Core/1.0.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-m3qIvUnpvRRfQ0fp0TFfpPk+vsHkCIOf/uIVJ19fe9dwa29KCO/PeHVXKAph8nsFxFLXitTIIqCa5W8JGLMhBg==",
+      "path": "sharpgltf.core/1.0.6",
+      "hashPath": "sharpgltf.core.1.0.6.nupkg.sha512"
+    },
+    "SharpGLTF.Runtime/1.0.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-MVb0p0gzwnjHB03b0kMhf9bVUd6gSvs/jBpTkL6rMa0RtzSGARbCvZkpGbHXjxgSTncprEuzV4nAaaAucifc3Q==",
+      "path": "sharpgltf.runtime/1.0.6",
+      "hashPath": "sharpgltf.runtime.1.0.6.nupkg.sha512"
+    },
+    "SharpGLTF.Toolkit/1.0.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-wb9Ebb4uwXevL4WiLlry29RWIYlxa+NiAa0BB8iSR7VbmgSa5Ij/QaPNlKi1jjA4oL8aEygg5V76zY1SJfIS+Q==",
+      "path": "sharpgltf.toolkit/1.0.6",
+      "hashPath": "sharpgltf.toolkit.1.0.6.nupkg.sha512"
+    },
+    "SkiaSharp/4.151.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-FNlVsGZ9to3o9pObVqhIZanHjUGOoPb/Zxk5svCSLMJnKwxPKV7sIJrjs9BpB/jF3j9OdsaMOb4cfwSJbjueSw==",
+      "path": "skiasharp/4.151.1",
+      "hashPath": "skiasharp.4.151.1.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.Win32/4.151.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-veU6KuaNKn/+KgLK+Zgz5O4kdWel7rixgMMu0FrEaJTKLTDxQrVW5VjT4CqZxdW/crQxTv6Hdhm/QrSPMJK4wg==",
+      "path": "skiasharp.nativeassets.win32/4.151.1",
+      "hashPath": "skiasharp.nativeassets.win32.4.151.1.nupkg.sha512"
+    },
+    "System.IO.Hashing/10.0.10": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-eE839zyWZD/UBZYzP2lu9fhHX6RWe63/jz3Jxf+JumzO/db+Vc2s7CMiDwxk9ti2NTUft2tdRx31Rw2OjKbecA==",
+      "path": "system.io.hashing/10.0.10",
+      "hashPath": "system.io.hashing.10.0.10.nupkg.sha512"
+    },
+    "TinyBCSharp/0.1.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-XNqUm7oBpYlxQyUNjpNHk+pEBSlmGsl+wkK2mJU+WNTchwke7kfzdnUQCk0H4ANnIjggz6CKIJz5i/wEFAWJRQ==",
+      "path": "tinybcsharp/0.1.2",
+      "hashPath": "tinybcsharp.0.1.2.nupkg.sha512"
+    },
+    "TinyEXR.NET/1.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Fh5LkkZS21DV2apJXDPgtDdJ8BMl4608ERoBr2zx82Nk2QHhSp+sGg+j0+ZEu/TVkYIfojzQDn280Vx8a4Iy4Q==",
+      "path": "tinyexr.net/1.1.0",
+      "hashPath": "tinyexr.net.1.1.0.nupkg.sha512"
+    },
+    "ValveKeyValue/0.70.0.499": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4s1Sj71jxgxAbqs1wzkN2CuikKPsUEZE3/ZV6wsbMWnkzwO0elIbnQH4wMUXnRmAYG5GaYcdZ80sUcD5BWkGyw==",
+      "path": "valvekeyvalue/0.70.0.499",
+      "hashPath": "valvekeyvalue.0.70.0.499.nupkg.sha512"
+    },
+    "ValvePak/5.0.2.177": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pKmdPnjxDQHFIgPNLfKyOQEyhiRemV7M/j62LSw4hJ7CWgEOgqkRIg+CB88uAa4gJShF1LSYaWZma+OajaAzdw==",
+      "path": "valvepak/5.0.2.177",
+      "hashPath": "valvepak.5.0.2.177.nupkg.sha512"
+    },
+    "Vortice.SPIRV/1.0.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+/d13hilxamYgHFrYr59hDf7Mh71JPNtgGaUjxpFuvGMJNG2+GqNZRkcOE9qO/1F6qG0FMrXdQkybW6xr5quWg==",
+      "path": "vortice.spirv/1.0.5",
+      "hashPath": "vortice.spirv.1.0.5.nupkg.sha512"
+    },
+    "Vortice.SpirvCross/1.5.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Ql/EBstNj6qdYipKk8KE5l/CVe/JMJJ0Y2RFW+SXYy3MP8isQaHpSn4qgogOw0bh2Ht5gwqRPX/eutBKougSQg==",
+      "path": "vortice.spirvcross/1.5.4",
+      "hashPath": "vortice.spirvcross.1.5.4.nupkg.sha512"
+    },
+    "ZstdSharp.Port/0.8.8": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-UIDFkA5DC3en3tOJ3Mof11yBx9kUQLsaeo/oFdvN6Bbkr9E9+VCqfIadHci8cu+I51K2Sl7XYWVl2R/mA75NBQ==",
+      "path": "zstdsharp.port/0.8.8",
+      "hashPath": "zstdsharp.port.0.8.8.nupkg.sha512"
+    },
+    "ValveResourceFormat/20.1.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

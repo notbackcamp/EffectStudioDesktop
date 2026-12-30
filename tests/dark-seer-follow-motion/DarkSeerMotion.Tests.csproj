@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Reference Include="../../patcher/publish/*.dll" Exclude="../../patcher/publish/Dota2UnusualPatcher.dll;../../patcher/publish/libSkiaSharp.dll" /></ItemGroup>
+</Project>

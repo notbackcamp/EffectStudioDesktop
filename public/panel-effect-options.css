@@ -1,0 +1,45 @@
+.panelEffectArt {
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  color:var(--effect-accent);
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--effect-accent) 20%,#16131c),#151419 72%);
+}
+.panelEffectArt > img,.panelEffectArt > svg {
+  position:absolute;
+  inset:14%;
+  width:72%;
+  height:72%;
+  object-fit:contain;
+}
+.panelEffectArt > img {
+  opacity:0;
+  filter:brightness(1.35);
+  mix-blend-mode:screen;
+  transition:opacity .2s ease;
+}
+.panelEffectArt > svg {
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill:none;
+}
+.panelEffectArt.spriteReady > svg {visibility:hidden}
+.panelEffectArt.spriteReady > img {opacity:1}
+.effectOption > .panelEffectArt {aspect-ratio:16/9}
+.card .fx > .panelEffectArt {flex:none;width:24px;height:24px;border-radius:6px}
+.card .fx:has(.effectLabel) {overflow:hidden;white-space:nowrap;justify-content:flex-start}
+.card .fx .effectLabel {margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;font:inherit;text-align:left}
+.panelFxSearch:focus-visible {outline:none;border-color:#aaa;box-shadow:none}
+
+/* The four Diretide color names must not be clipped to the same prefix. */
+.emblemOption > span {white-space:normal;line-height:1.35;min-height:42px}
+/* Preserve full artwork coverage and the normal gradient placeholder. */
+.emblemOption .pic img,.card[data-world-category="emblem"] .pic img {object-fit:cover}
+.emblemOption .pic:has(img.ready) > svg,
+.card[data-world-category="emblem"] .pic:has(img.ready) > svg,
+.card[data-world-category="ward"] .pic:has(img.ready) > svg {opacity:0}
+.emblemAttackBadge {font-size:10px;left:8px;top:8px}
