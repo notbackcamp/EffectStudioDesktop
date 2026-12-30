@@ -1,4 +1,4 @@
-# Effect Studio Desktop 1.8.11 для Windows x64
+# Effect Studio Desktop 1.8.12 для Windows x64
 
 Распакуйте архив в доступную для записи папку с коротким путём, например E:\EffectStudio. Запустите Start.cmd. Потребуются Python 3.10+ с Tk, Node.js 24, .NET Runtime 10 x64, Microsoft Edge или Chrome и установленная Dota 2. Ставить npm-пакеты и собирать проект для обычного запуска не нужно. Оставьте несколько ГБ свободного места для кеша моделей.
 

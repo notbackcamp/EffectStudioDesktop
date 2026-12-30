@@ -19,11 +19,11 @@ function resource(label) {
   b.write(label, 16);
   return b;
 }
-function fixture() {
+function fixture(headModel = model) {
   const head = {
       id: 'game-24736',
       slot: 'head',
-      model,
+      model: headModel,
       nativeOverrides: { skin: 0, bodySkin: 1, particles: ['native-head'] }
     },
     arm = { id: 'custom-arms', slot: 'arms', model: 'models/items/primal/arms.vmdl_c' },
@@ -52,8 +52,11 @@ test('confirmed Snowbeast head stays standalone while selected arms merge into t
   assert.ok(mergeHostRoots([{ hero, item: head }]).includes(body));
   assert.equal(preferSelectedWearableModels([{ hero, item: arm }])[0].item.mergeTarget, undefined);
 });
-test('head-only builds merge actual original arms, never the head already stored under the arms alias', async () => {
-  const { hero, head } = fixture(),
+for (const [label, headModel, worn] of [
+  ['Snowbeast',model,['head']],
+  ['Age of Attrition','models/items/primal_beast/pb_2022_armor/pb_2022_armor_head.vmdl_c',undefined]
+]) test(label+' preserves original arms and uses the correct face visibility', async () => {
+  const { hero, head } = fixture(headModel),
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-standalone-'));
   try {
     const files = new Map([
@@ -75,7 +78,7 @@ test('head-only builds merge actual original arms, never the head already stored
         const q = JSON.parse(fs.readFileSync(args[1]));
         assert.equal(fs.readFileSync(q.input).subarray(16).toString(), 'base-body');
         assert.equal(q.donors.length, 1);
-        assert.deepEqual(q.wornSlots, ['head']);
+        assert.deepEqual(q.wornSlots, worn);
         assert.equal(fs.readFileSync(q.donors[0].input).subarray(16).toString(), 'ORIGINAL ARMS');
         fs.writeFileSync(q.output, resource('body-plus-original-arms'));
       }
