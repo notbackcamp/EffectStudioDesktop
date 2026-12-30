@@ -122,19 +122,30 @@ const data = await api('/panel-data.json'),
   family = h => h.baseHeroId || h.id;
 panelLanguage.setOfficialNames([...data.heroes, ...data.gems, ...data.effects, ...(data.world.courierEffects ?? [])]);
 const key = 'effect.desktop.1';
-let state = JSON.parse(localStorage.getItem(key) || 'null') || {
-  page: 'hero',
-  id: get('tidehunter')?.id || heroes[0].id,
-  gear: {},
-  globals: {},
-  extras: {}
-};
+function initialPanelState(saved, heroes) {
+  const fresh = () => ({
+    page: 'sound', id: heroes[0].id, gear: {}, globals: {}, extras: {}, defaultsVersion: 1
+  });
+  if (!saved) return fresh();
+  if (!saved.defaultsVersion) {
+    // Older builds saved the demo on first render, even without user interaction.
+    const slots = saved.gear?.tidehunter;
+    if (slots) {
+      const demo = new Map([['belt', 'game-34484'], ['offhand_weapon', 'game-34485'], ['weapon', 'game-34483']]);
+      if (Object.keys(slots).length === demo.size &&
+          [...demo].every(([slot, id]) => slots[slot]?.itemId === id && Object.keys(slots[slot]).length === 1)) {
+        delete saved.gear.tidehunter;
+        if (saved.id === 'tidehunter' && saved.page === 'hero') saved.page = 'sound';
+      }
+    }
+    saved.defaultsVersion = 1;
+  }
+  return saved;
+}
+let state = initialPanelState(JSON.parse(localStorage.getItem(key) || 'null'), heroes);
 migrateLegacySlots(state, data.heroes);
 migrateWorldSelections(state, data.world.items);
 if (!get(state.id)) state.id = heroes[0].id;
-if (!localStorage.getItem(key))
-  for (const i of get(state.id).items.filter(i => i.name.includes('Maw of the Megalodon')))
-    (state.gear[state.id] ??= {})[i.slot] = { itemId: i.id };
 let hero,
   gear,
   lastJob,
@@ -1232,6 +1243,7 @@ function presets() {
     let row = el('div', 'line');
     const presetButton = btn(entry.name, () => {
         state = structuredClone(entry.state);
+        state.defaultsVersion = 1;
         migrateLegacySlots(state, data.heroes);
         migrateWorldSelections(state, data.world.items);
         expand(false);
