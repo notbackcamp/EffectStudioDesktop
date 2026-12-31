@@ -1,3 +1,5 @@
+import {morphlingArms} from './morphling-scope.mjs';
+import {createCenter} from './studio-center.mjs';
 import { revealGrid } from './panel-grid-motion.mjs';
 import { createBuildConsole } from './build-console.mjs';
 import { initPanelLanguage } from './panel-i18n.mjs';
@@ -73,7 +75,7 @@ function modal(name) {
   revision++;
   preview?.dispose();
   preview = null;
-  dlg.classList.remove('closing');
+  dlg.classList.remove('closing','studioCenter','scProfile','scBell');
   dlg.classList.toggle('setsDialog', name === names.sets || name === names.fullSets);
   $('h2').textContent = name;
   body.replaceChildren();
@@ -950,7 +952,7 @@ function heroCards(grid) {
         const keep = item?.effects?.includes(row.effectId);
         gear[slot] = { itemId: i?.id, ...(keep ? effectRow({ id: row.effectId }, row.effectColor) : effectRow(null)) };
       },
-      effects.length ? effectControl(hero.id==='morphling' && slot==='arms' ? (language==='en'?'Whole body effect · Arms':'Эффект на всё тело · Руки') : 'Эффект · ' + title, effects, row, nextEffect) : null,
+      effects.length ? effectControl(morphlingArms(hero, slot) ? (language==='en'?'Whole body effect · Arms':'Эффект на всё тело · Руки') : 'Эффект · ' + title, effects, row, nextEffect) : null,
       defaultSrc
     );
   }
@@ -1323,6 +1325,7 @@ async function installVpk(job, msg, journal = null) {
   let installFailed = false, installError = "";
   try {
     const result = await api('/api/desktop/install', job ? { jobId: job.id } : { previous: true });
+    if (!result.unchanged) center.done('install',job);
     const files = result.files ?? [result];
     const label = files.length > 1
       ? (result.unchanged ? 'Все файлы уже установлены' : 'Все VPK установлены')
@@ -1408,6 +1411,7 @@ function build(previousVpk = null) {
         lastJob = await waitJob('/api/build', { ...dataOut, vpkNumber: Number(sel.value) }, '/api/jobs/',
           () => true, job => journal.update(job.logs));
         const finishedJob = lastJob;
+        center.done('build',finishedJob,dataOut);
         ringWhenReady(finishedJob);
         if (installAfter) await installVpk(finishedJob, msg, journal);
         else {
@@ -1488,64 +1492,26 @@ function build(previousVpk = null) {
     for (const id of dataOut.tweaks) body.append(el('p','',minifyMods.find(m=>m.id===id)?.name||id));
   }
 }
-function account() {
-  modal('Кабинет · Локальный профиль');
-  body.append(el('strong', '', 'Effect Studio Desktop · v' + data.version));
-  body.append(el('p', '', 'Героев в сборке — ' + new Set(payload().selections.map(i => i.heroId)).size + '.'));
-  body.append(
-    btn('Сбросить всю сборку', e => {
-      if (e.currentTarget.dataset.confirm !== 'true') {
-        e.currentTarget.dataset.confirm = 'true';
-        e.currentTarget.textContent = 'Подтвердить сброс';
-        return;
-      }
-      state.gear = {};
-      state.extras = {};
-      state.globals = {};
-      state.tweaks = []; state.minifyExternal = [];
-      draw();
-      close();
-    })
-  );
-}
+const center=createCenter({data,el,btn,icon,art,img,modal,dlg,close,choose,payload,lang:()=>language,presets,
+  reset(){
+    state.gear={}; state.extras={}; state.globals={};
+    state.tweaks=[]; state.minifyExternal=[];
+    draw();
+    close();
+  }
+});
 for (const [id, title, fn] of [
   ['install', 'Установить VPK', installLatest],
   ['build', 'Создать VPK', build],
   ['presets', 'Пресеты', presets],
-  ['account', 'Кабинет', account],
-  [
-    'notice',
-    '',
-    () => {
-      modal('Состояние студии');
-      body.append(
-        el(
-          'p',
-          '',
-          'Героев — ' +
-            heroes.length +
-            ' · Персон — ' +
-            (data.heroes.length - heroes.length) +
-            ' · Косметики — ' +
-            data.world.items.length
-        ),
-        el(
-          'p',
-          '',
-          'Сборщик VPK — ' +
-            (data.patcher ? 'готов' : 'недоступен') +
-            ' · Просмотр 3D — ' +
-            (data.viewer ? 'готов' : 'недоступен')
-        ),
-        el('p', '', 'Тир, фразы и насмешки хранятся локально. Панель использует категории и предметы из Effect Studio.')
-      );
-    }
-  ],
+  ['account', 'Кабинет', center.account],
+  ['notice', '', () => center.notifications()],
   [
     'lang',
     language.toUpperCase(),
     () => {
       language = panelLanguage.set(language === 'ru' ? 'en' : 'ru');
+      center.sync();
       $('#lang').replaceChildren(icon('lang'), language.toUpperCase());
       if (state.page === 'tweaks') draw(false);
       toast('Язык сменён · ' + language.toUpperCase());

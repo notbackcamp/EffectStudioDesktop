@@ -665,7 +665,7 @@ test('TB bindings move eye, chest and TI8 wings to the hero while retaining exac
   }
 });
 
-test('explicit default head never replaces the arcana head or its authored body animation bytes', () => {
+test('explicit default head keeps stock horns alongside the arcana body and animations', () => {
   const body = hero.model,
     head = hero.defaultSlotModels.head,
     arcanaHead = 'models/heroes/terrorblade/horns_arcana.vmdl_c';
@@ -697,8 +697,8 @@ test('explicit default head never replaces the arcana head or its authored body 
     ]
   );
   assert.deepEqual(packed.get(body), arcanaBody);
-  assert.deepEqual(packed.get(head), arcanaHorns);
-  assert.deepEqual(packed.get(arcanaHead), arcanaHorns);
+  assert.equal(packed.get(head).toString(), 'stock-head');
+  assert.equal(packed.get(arcanaHead).toString(), 'stock-head');
 });
 
 test('arcana overlay keeps the selected Metamorphosis model at the transformation path', () => {

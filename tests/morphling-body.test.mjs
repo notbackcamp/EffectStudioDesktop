@@ -24,3 +24,14 @@ test('Other heroes and Morphling head keep item effects',()=>{
     assert.deepEqual(heroEffectPlans([row]),[]);
   }
 });
+test('Persona arms use a hero effect in both ownership modes',()=>{
+  const id='morphling_persona1';
+  for(const personaOwned of [false,true]){
+    const choice=base(id,'arms-1','arms');
+    Object.assign(choice.hero,{baseHeroId:'morphling',isPersona:true});
+    const [row]=normalizeSelections({...builder,cosmeticChoice:()=>choice},
+      {mode:'set',heroId:id,slot:'arms',itemId:'arms-1',effectIds:['smoke'],personaOwned});
+    assert.equal(row.effect.scope,'hero');
+    assert.equal(effects[1].scope,'item');
+  }
+});

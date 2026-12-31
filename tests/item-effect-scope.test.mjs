@@ -189,3 +189,53 @@ test('empty visible surface preserves the selected effect and records fallback f
     fs.rmSync(f.root, { recursive: true, force: true });
   }
 });
+
+test('Morphling persona samples the source body before writing the stock target', async () => {
+  const {root, builder, rows} = fixture();
+  try {
+    const row = rows[0];
+    const source = rows[1].item.model;
+    row.hero = {...row.hero, id:'morphling_persona1', baseHeroId:'morphling', isPersona:true, personaSourceModel:source};
+    row.item.slot = 'arms';
+    row.effect.scope = 'hero';
+    const run = builder.run;
+    builder.run = async (exe,args) => {
+      if (args[0]==='--item-hitbox-scope') {
+        const q = JSON.parse(fs.readFileSync(args[1]));
+        assert.equal(q.morphBody,true);
+        assert.equal(fs.readFileSync(q.input)[16],3);
+      }
+      return run(exe,args);
+    };
+    const scoped = await scopeItemSurfaceEffects(builder,[row]);
+    assert.deepEqual([...scoped.builder.itemEffectScopedModels.keys()],[source]);
+    assert.equal(scoped.choices[0].effect.scope,'hero');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('Snowbeast only uses the chain tip for the two winter effects', async () => {
+  const {root, builder, rows} = fixture();
+  try {
+    const row = rows[0], model = 'models/items/primal_beast/frostivus_pb_legs.vmdl_c';
+    const store = builder.store;
+    builder.store = {read:n=>store.read(n===model?row.item.model:n),closure:(names,...rest)=>
+      store.closure(names.map(n=>n===model?row.item.model:n),...rest)};
+    const run = builder.run;
+    const flags = [];
+    builder.run = async (exe,args) => {
+      const res=await run(exe,args);
+      if (args[0]==='--item-hitbox-scope') {
+        const q = JSON.parse(fs.readFileSync(args[1]));
+        flags.push([q.snowball,q.morphBody]);
+        const report = JSON.parse(fs.readFileSync(q.report));
+        if(q.snowball) report.bones=['frostivus_leg_chain_5'];
+        fs.writeFileSync(q.report,JSON.stringify(report));
+      }
+      return res;
+    };
+    const effects=['snowdrift','frostbloom','smoke'].map(id=>({...row.effect,id}));
+    const scoped=await scopeItemSurfaceEffects(builder,[{...row,hero:{...row.hero,id:'primal_beast'},item:{...row.item,slot:'legs',model},effects}]);
+    assert.deepEqual(flags,[[true,true],[true,true],[false,false]]);
+    assert.deepEqual(scoped.choices[0].effects.map(e=>!!e.snowballOnly),[true,true,false]);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
