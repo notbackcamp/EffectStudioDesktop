@@ -105,7 +105,12 @@ internal static class ModelVariant
                 changed.Add(block);
             }
         }
-        if (resource.ExternalReferences is not null)
+        // Moonfall already declares both the normal and golden VMAT under their
+        // Valve resource IDs. The draw call and both local skin groups now point
+        // to gold. Renaming the normal RERL entry without changing its ID creates
+        // a second, invalid handle for the gold material in the load table.
+        var authoredMoonfall = name == "models/items/luna/moonfall/moonfall.vmdl" && skin == 1;
+        if (!authoredMoonfall && resource.ExternalReferences is not null)
             foreach (var reference in resource.ExternalReferences.ResourceRefInfoList)
                 if (paths.TryGetValue(reference.Name, out var target))
                     reference.Name = target;

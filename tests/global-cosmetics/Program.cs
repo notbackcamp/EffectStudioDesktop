@@ -139,7 +139,7 @@ authoredDrivers[3]["m_iAttachType"] = new KVObject("PATTACH_WORLDORIGIN");
 var offset = KVObject.Array(new[] { new KVObject(1f), new KVObject(1f), new KVObject(1f) });
 authoredDrivers[3]["m_vecOffset"] = offset;
 var nativeDefinition = Definition(authoredDrivers);
-bind.Invoke(null, new object[] { nativeDefinition, bindingJson.RootElement, true });
+bind.Invoke(null, new object[] { nativeDefinition, bindingJson.RootElement, true, false });
 var nativeResult = nativeDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Values.ToArray();
 if (
     nativeResult.Length != 8
@@ -149,16 +149,16 @@ if (
     || nativeResult[7]["m_iControlPoint"].ToInt32(null) != 7
 )
     throw new Exception("Authored wearable CPs or offsets lost");
-bind.Invoke(null, new object[] { nativeDefinition, bindingJson.RootElement, true });
+bind.Invoke(null, new object[] { nativeDefinition, bindingJson.RootElement, true, false });
 if (nativeDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Count != 8)
     throw new Exception("Wearable CP merge not idempotent");
 var courierDefinition = Definition(authoredDrivers);
-bind.Invoke(null, new object[] { courierDefinition, bindingJson.RootElement, false });
+bind.Invoke(null, new object[] { courierDefinition, bindingJson.RootElement, false, false });
 var courierDrivers = courierDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Values.ToArray();
 if (courierDrivers.Length != 2 || courierDrivers.Any(d => d["m_entityName"].ToString(null) != "self"))
     throw new Exception("Courier replacement changed");
 var fallbackDefinition = Definition(new[] { Driver(1, "self_with_wearables", "attach_eye_fx") }, "default");
-bind.Invoke(null, new object[] { fallbackDefinition, bindingJson.RootElement, true });
+bind.Invoke(null, new object[] { fallbackDefinition, bindingJson.RootElement, true, false });
 var preview = fallbackDefinition["m_controlPointConfigurations"]
     .Values.Single(c => c["m_name"].ToString(null) == "preview");
 if (preview["m_drivers"].Count != 3)
@@ -166,10 +166,27 @@ if (preview["m_drivers"].Count != 3)
 var implicitDriver = Driver(0, "self_with_wearables", "attach_attack2");
 implicitDriver.Remove("m_iControlPoint");
 var implicitDefinition = Definition(new[] { implicitDriver });
-bind.Invoke(null, new object[] { implicitDefinition, bindingJson.RootElement, true });
+bind.Invoke(null, new object[] { implicitDefinition, bindingJson.RootElement, true, false });
 if (implicitDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Count != 2)
     throw new Exception("Implicit CP0 duplicated");
 Console.WriteLine("Wearable CP preservation, fallback, idempotence, implicit CP0 and courier compatibility passed.");
+
+using var shieldBinding = System.Text.Json.JsonDocument.Parse("""
+{"attach_entity":"self","control_points":{"0":{"control_point_index":"0","attach_type":"point_follow","attachment":"attach_shield"}}}
+""");
+var shieldDriver = Driver(0, "self_with_wearables", "attach_shield");
+shieldDriver["m_vecOffset"] = offset;
+var shieldDefinition = Definition(new[] { shieldDriver });
+bind.Invoke(null, new object[] { shieldDefinition, shieldBinding.RootElement, true, true });
+var shieldResult = shieldDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Values.Single();
+if (shieldResult["m_entityName"].ToString(null) != "self" || !ReferenceEquals(shieldResult["m_vecOffset"], offset))
+    throw new Exception("Golden Moonfall must use the authored shield socket and retain its offset");
+var otherDriver = Driver(0, "self_with_wearables", "attach_other");
+var otherDefinition = Definition(new[] { otherDriver });
+bind.Invoke(null, new object[] { otherDefinition, shieldBinding.RootElement, true, true });
+if (otherDefinition["m_controlPointConfigurations"].Values.Single()["m_drivers"].Values.Single()["m_entityName"].ToString(null) != "self_with_wearables")
+    throw new Exception("Exact socket guard must not rewrite unrelated attachment");
+
 
 var cosmeticSkin = method.DeclaringType!.GetMethod("CosmeticSkin", BindingFlags.NonPublic | BindingFlags.Static)!;
 int Skin(KVObject? groups, int requested) => (int)cosmeticSkin.Invoke(null, new object?[] { groups, requested })!;

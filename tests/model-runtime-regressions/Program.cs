@@ -13,12 +13,12 @@ var particle = KVObject.Collection();
 using var json = JsonDocument.Parse(
     "{\"attach_entity\":\"parent\",\"control_points\":{\"0\":{\"control_point_index\":\"0\",\"attachment\":\"attach_attack2\",\"attach_type\":\"point_follow\"}}}"
 );
-bind.Invoke(null, new object[] { particle, json.RootElement, true });
+bind.Invoke(null, new object[] { particle, json.RootElement, true, false });
 var driver = particle["m_controlPointConfigurations"][0]["m_drivers"][0];
 if (driver["m_entityName"].ToString(null) != "parent" || driver["m_attachmentName"].ToString(null) != "attach_attack2")
     throw new Exception("Weapon CP lost parent/hand attachment");
 var courier = KVObject.Collection();
-bind.Invoke(null, new object[] { courier, json.RootElement, false });
+bind.Invoke(null, new object[] { courier, json.RootElement, false, false });
 if (courier["m_controlPointConfigurations"][0]["m_drivers"][0]["m_entityName"].ToString(null) != "self")
     throw new Exception("Courier binding behavior regressed");
 byte[] Payload(KVObject data)

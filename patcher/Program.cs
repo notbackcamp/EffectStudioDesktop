@@ -135,6 +135,7 @@ internal static class Program
                 SpectreBlade.Run(args[1], args[2]);
                 return 0;
             }
+            if (args.Length == 2 && args[0] == "--primal-anchors") { PrimalAnchors.Run(args[1]); return 0; }
             if (args.Length == 2 && args[0] == "--item-hitbox-scope")
             {
                 ItemHitboxScope.Run(args[1]);

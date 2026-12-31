@@ -29,7 +29,8 @@ internal static class GlobalCosmetics
         string[]? AppendChildren = null,
         JsonElement? Binding = null,
         bool RespectEntity = false,
-        PointPosition[]? Positions = null
+        PointPosition[]? Positions = null,
+        bool PreferSchemaSelf = false
     );
 
     private sealed record SoundFile(
@@ -86,7 +87,7 @@ internal static class GlobalCosmetics
         data["m_Children"] = children;
     }
 
-    internal static void BindCourier(KVObject data, JsonElement binding, bool respectEntity = false)
+    internal static void BindCourier(KVObject data, JsonElement binding, bool respectEntity = false, bool preferSchemaSelf = false)
     {
         static string Attach(string value) =>
             value switch
@@ -186,7 +187,12 @@ internal static class GlobalCosmetics
                 static string Of(KVObject row, string key, string fallback) =>
                     row.TryGetValue(key, out var v) ? v.ToString(CultureInfo.InvariantCulture) : fallback;
                 var entity = Of(merged[at], "m_entityName", "self");
-                if (entity == "self_with_wearables")
+                // A preserved standalone wearable can share a named attachment
+                // with its hero. For an opted-in exact economy binding prefer
+                // the item's own socket, retaining its authored CP/offset.
+                if (entity == "self_with_wearables"
+                    && !(preferSchemaSelf && Of(driver, "m_entityName", "") == "self"
+                        && Of(merged[at], "m_attachmentName", "") == wanted.ToString(CultureInfo.InvariantCulture)))
                     continue;
                 if (
                     string.Equals(
@@ -529,7 +535,7 @@ internal static class GlobalCosmetics
                     Reference(resource, name);
             }
             if (file.Binding is { } binding)
-                BindCourier(particle.Data, binding, file.RespectEntity);
+                BindCourier(particle.Data, binding, file.RespectEntity, file.PreferSchemaSelf);
             if (file.Positions is { Length: > 0 })
                 SetPositions(particle.Data, file.Positions);
             var changed = new HashSet<object>();
