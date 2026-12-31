@@ -35,6 +35,11 @@ internal static class Program
                 EditorResources.Run(args[1]);
                 return 0;
             }
+            if (args.Length == 2 && args[0] == "--moonfall-low-graphics")
+            {
+                LunaMoonfallLowGraphics.Run(args[1]);
+                return 0;
+            }
             if (args.Length == 2 && args[0] == "--editor-textures")
             {
                 EditorTextures.Run(args[1]);

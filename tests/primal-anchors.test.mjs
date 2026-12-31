@@ -20,19 +20,20 @@ const root='harlord/particles/wearables/horn.vpcf_c',model='models/heroes/primal
 test('Attrition clones its nested emitter and inherits the parent snapshot without modifying stock particles',async()=>{
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'primal-anchor-test-'));
   try {
-    const packed=new Map([[model,resource(root)],[root,resource(trace)],[trace,resource(energy,snap)],[energy,resource()],[snap,Buffer.from('native points')]]);
+    const body="models/heroes/primal_beast/primal_beast_base.vmdl_c";
+    const packed=new Map([[body,resource()],[model,resource(root)],[root,resource(trace)],[trace,resource(energy,snap)],[energy,resource()],[snap,Buffer.from('native points')]]);
     const before=[...packed].map(([n,v])=>[n,Buffer.from(v)]);
     const builder={run:async(_,args)=>{
       const q=JSON.parse(fs.readFileSync(args[1]));
-      if(args[0]==='--terrorblade-bindings'){assert.equal(q.files[0].points[0].bone,'helmet');for(const f of q.files)fs.copyFileSync(f.input,f.output);}
+      if(args[0]==='--terrorblade-bindings')assert.fail('Do not move launch out of the visible economy slot');
       else if(args[0]==='--relocate'){assert.equal(Object.keys(q.paths).length,2);for(const f of q.files)fs.copyFileSync(f.input,f.output);}
       else{assert.equal(args[0],'--primal-anchors');assert.equal(q.mode,'horn');assert.equal(q.particles.length,3);
         assert.equal(q.particles[2].snapshotName,q.particles[1].snapshotName);
         assert.equal(fs.readFileSync(q.particles[2].originalSnap,'utf8'),'native points');
-        for(const f of q.particles){fs.copyFileSync(f.input,f.output);if(f.originalSnap)fs.writeFileSync(f.snapshotFile,'local points');}}
+        for(const f of q.particles){fs.copyFileSync(f.input,f.output);if(f.originalSnap)fs.writeFileSync(f.snapshotFile,'local points');} assert.equal(q.slotOutput,undefined);}
     }};
     const job={};await applyPrimalAnchors(builder,[{hero:{id:'primal_beast'},item:{model:'models/test/pb_2022_armor_head.vmdl_c'}}],packed,folder,'patcher',[],job);
-    for(const [n,v] of before.filter(([n])=>[trace,energy,snap].includes(n)))assert.deepEqual(packed.get(n),v);
+    for(const [n,v] of before.filter(([n])=>[model,body,trace,energy,snap].includes(n)))assert.deepEqual(packed.get(n),v);
     assert.equal(job.primalAnchors[0].surfaceSamplers,2);assert.deepEqual(fs.readdirSync(folder),[]);
   }finally{fs.rmSync(folder,{recursive:true,force:true});}
 });

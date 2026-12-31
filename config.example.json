@@ -8,6 +8,7 @@
   "patcher": "patcher/publish/Dota2UnusualPatcher.exe",
   "viewer": null,
   "strictDependencies": false,
+  "goldenMoonfallLowGraphics": "auto",
   "publicBaseUrl": null,
   "catalog": "data/catalog.json",
   "assetBridge": "asset-bridge/publish/DotaAssetBridge.exe"
