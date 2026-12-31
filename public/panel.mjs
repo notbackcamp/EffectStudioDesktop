@@ -7,7 +7,8 @@ import { desktopBuildIssues, itemUnsupported, migrateLegacySlots } from './deskt
 import { renderTweaks } from './panel-tweaks.mjs';
 import { normalizedTweaks, minifyMods } from './minify-catalog.mjs';
 import {baseSets, equipSet, syncSet} from './panel-sets.mjs';
-import { effectArt, effectRow, installEffectStyles, serializePanelEffect, validEffectColor } from './panel-effect-options.mjs';
+import { kineticSummary, kineticCatalog, kineticSlotAvailable, withKinetic, replaceWearable, serializeWearable } from './panel-kinetics.mjs';
+import { effectArt, effectRow, installEffectStyles, validEffectColor } from './panel-effect-options.mjs';
 import { defaultWard, emblemPanelItems, migrateWorldSelections, pickWorldItem, pickWardEffect, serializeWorldSelections } from './panel-world-options.mjs';
 import { publicArcanaDefinitions } from './public-arcana-controls.mjs';
 import { arcanaStyleIds, arcanaStyleName, arcanaOccupiedSlots } from './expanded-arcana-definitions.mjs';
@@ -33,6 +34,7 @@ const paths = {
   tweaks: 'M3 6h18M3 12h18M3 18h18M7 3v6m8 0v6m-5 0v6',
   ui: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   world: 'M3 18L16 5l3 3L6 21zM12 9l3 3M5 3v5M2.5 5.5h5M19 14v6m-3-3h6',
+  kinetic: 'M3 9l5-6h8l5 6-9 12zM3 9h18M8 3l4 18 4-18',
   star: 'M10 4l2.4 7 6.6 2-6.6 2-2.4 7-2.3-7L1 13l6.7-2zM19 1v7m-3.5-3.5h7',
   down: 'M6 9l6 6 6-6',
   right: 'M9 6l6 6-6 6',
@@ -439,13 +441,13 @@ function sidebar() {
     area.append(v);
   }
 }
-function picker(title, entries, selected, apply, { effects = false, pickedColor = null, defaultSrc = null, emblems = false, worldCategory = null } = {}) {
+function picker(title, entries, selected, apply, { kinetic = false, effects = false, pickedColor = null, defaultSrc = null, emblems = false, worldCategory = null } = {}) {
   modal(title);
   let search = el('input');
   search.placeholder = 'Поиск';
   search.type = 'search';
   const sets = title === names.sets || title === names.fullSets;
-  if (effects || emblems) search.classList.add('panelFxSearch');
+  if (effects || emblems || kinetic) search.classList.add('panelFxSearch');
   const grid = el('div', sets ? 'options setOptions' : 'options');
   if (worldCategory) grid.dataset.worldCategory = worldCategory;
   let arcOnly = false;
@@ -468,7 +470,7 @@ function picker(title, entries, selected, apply, { effects = false, pickedColor 
   } else body.append(search, grid);
   function update(quick = false) {
     const cards = [];
-    for (const item of [{ id: null, name: 'По умолчанию', src: defaultSrc }, ...entries].filter(i =>
+    for (const item of [{ id: null, name: kinetic ? 'Без кинетического гема' : 'По умолчанию', src: defaultSrc }, ...entries].filter(i =>
       (!arcOnly || i.arcana) && (i.name + ' ' + (i.nameRu ?? '') + (i.arcana ? ' аркана arcana' : '')).toLowerCase().includes(search.value.toLowerCase().trim())
     )) {
       let b = btn(
@@ -480,7 +482,13 @@ function picker(title, entries, selected, apply, { effects = false, pickedColor 
         },
         'option ' + (effects ? 'effectOption ' : emblems ? 'emblemOption ' : '') + (item.id === (selected || null) ? 'chosen ' : '') + (item.rarity || '')
       );
-      const image = effects ? effectArt(item, item.id === selected ? pickedColor : null) : pic(item.src);
+      const image = kinetic ? el('div', 'kineticPic') : effects ? effectArt(item, item.id === selected ? pickedColor : null) : pic(item.src);
+      if (kinetic) {
+        image.append(icon(item.id ? 'kinetic' : 'reset'));
+        b.classList.add('kineticOption');
+        b.dataset.kineticId = item.id || '';
+        b.setAttribute('aria-pressed', String(item.id === (selected || null)));
+      }
       if (sets) {
         const labels = [item.arcana ? 'Аркана' : '', item.styleGroupId && item.styleName].filter(Boolean);
         if (labels.length) image.append(el('div', 'tag' + (item.arcana ? '' : ' setStyleBadge'), labels.join(' · ')));
@@ -489,6 +497,15 @@ function picker(title, entries, selected, apply, { effects = false, pickedColor 
       if (emblems && item.emblemAttackId) image.append(el('div', 'tag emblemAttackBadge', 'С эффектом атаки'));
       b.append(image, el('span', '', item.name));
       b.title = item.reason || item.name;
+      if (kinetic && item.id) {
+        const actions = kineticSummary(item);
+        if (actions.length) {
+          const summary = el('small','kineticActions', actions.slice(0,2).join(' · '));
+          if (actions.length > 2) summary.append(el('span','','…'));
+          b.append(summary);
+          b.title = [item.name,...actions].join(' · ');
+        }
+      }
       b.disabled = !!item.disabled;
       if (item.disabled && item.reason) b.append(el('small', 'unavailableReason', item.reason));
       cards.push(b);
@@ -530,8 +547,9 @@ function payload() {
         continue;
       }
       if (slots.arcana && lockedSlots(id).includes(slot)) continue;
-      if (slot === 'sets' || (!s.itemId && !s.effectId)) continue;
-      selections.push({ heroId: id, slot, itemId: s.itemId || null, ...serializePanelEffect(s) });
+      if (slot === 'sets') continue;
+      const wearable = serializeWearable(s);
+      if (wearable) selections.push({ heroId:id, slot, ...wearable });
     }
   const cosmetics = serializeWorldSelections(state.globals, data.world.items);
   return { mode: 'set', selections, cosmetics, tweaks:normalizedTweaks(state.tweaks) };
@@ -881,6 +899,41 @@ function openArcana() {
   enter(picture);
 }
 
+const loadKinetics = kineticCatalog(id => api('/api/stances?heroId=' + encodeURIComponent(id)));
+function appendKineticSocket(card, owner, slot, row, title, eligible) {
+  const chosen = row.kineticGemName || row.kineticGemId;
+  const button = btn('', open, 'fx kineticSocket');
+  button.dataset.kineticSlot = slot;
+  button.title = 'Кинетический гем · ' + title;
+  button.append(icon('kinetic'), el('span','effectLabel',chosen || 'Кинетический гем'), el('span','',chosen ? '›' : '+'));
+  card.append(button);
+  function apply(gem) {
+    selectVariant();
+    gear[slot] = withKinetic(gear[slot] || {},gem);
+  }
+  async function open() {
+    const heading = 'Кинетический гем · ' + title;
+    modal(heading);
+    const ticket = revision;
+    body.append(el('p','muted','Проверка совместимых гемов…'));
+    // Even if the mounted catalogue is offline a previously saved gem can be removed.
+    if (row.kineticGemId) body.append(btn('Снять кинетический гем', () => { apply(null); close(); draw(false); }));
+    if (!eligible) {
+      body.firstElementChild.textContent = 'Этот предмет больше не поддерживает кинетические гемы.';
+      return;
+    }
+    try {
+      const gems = await loadKinetics(owner.id);
+      if (ticket !== revision || !dlg.open || hero.id !== owner.id) return;
+      picker(heading,gems,row.kineticGemId,apply,{kinetic:true});
+      if (!gems.length) body.prepend(el('p','muted','Для этого героя нет совместимых кинетических гемов.'));
+    } catch {
+      if (ticket !== revision || !dlg.open) return;
+      body.firstElementChild.textContent = 'Не удалось загрузить кинетические гемы.';
+      body.append(btn('Повторить',open));
+    }
+  }
+}
 function heroCards(grid) {
   arcCard(grid);
   syncSet(hero,gear);
@@ -949,12 +1002,13 @@ function heroCards(grid) {
         delete gear.sets;
         if (hero.entitySlots?.[slot]) previewFormByHero.set(hero.id, 'entity:' + slot);
         const item = i ?? hero.items.find(i => i.slot === slot && i.isDefault);
-        const keep = item?.effects?.includes(row.effectId);
-        gear[slot] = { itemId: i?.id, ...(keep ? effectRow({ id: row.effectId }, row.effectColor) : effectRow(null)) };
+        gear[slot] = replaceWearable(row, item, i?.id);
       },
       effects.length ? effectControl(morphlingArms(hero, slot) ? (language==='en'?'Whole body effect · Arms':'Эффект на всё тело · Руки') : 'Эффект · ' + title, effects, row, nextEffect) : null,
       defaultSrc
     );
+    const eligible = (!row.itemId || !!current) && kineticSlotAvailable(hero,slot,base);
+    if (eligible || row.kineticGemId) appendKineticSocket(grid.lastElementChild,hero,slot,row,title,eligible);
   }
 }
 function globals(grid) {
@@ -1482,7 +1536,8 @@ function build(previousVpk = null) {
           (s.arcana
             ? (h && arcTitle(h.id) ? arcSummary(h.id, s.arcana) : 'Аркана')
             : h?.items.find(i => i.id === s.itemId)?.name || s.itemId || names[s.slot] || s.slot) +
-          (s.effectIds?.length ? ' + FX' : '')
+          (s.effectIds?.length ? ' + FX' : '') +
+          (s.kineticGemId ? ' + ' + (state.gear[s.heroId]?.[s.slot]?.kineticGemName || s.kineticGemId) : '')
       )
     );
   }

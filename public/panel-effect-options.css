@@ -43,3 +43,10 @@
 .card[data-world-category="emblem"] .pic:has(img.ready) > svg,
 .card[data-world-category="ward"] .pic:has(img.ready) > svg {opacity:0}
 .emblemAttackBadge {font-size:10px;left:8px;top:8px}
+
+/* The kinetic socket is independent of the visual-effect/color row. */
+.card .kineticSocket > svg {color:#b79dd9;flex:none}
+.kineticOption .kineticPic {display:grid;place-items:center;width:100%;aspect-ratio:16/9;background:radial-gradient(ellipse at center,#352e42,#17161c 80%);color:#c7a9e6}
+.kineticOption .kineticPic svg {width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.kineticOption > span {white-space:normal;line-height:1.35}
+.kineticOption .kineticActions {display:block;color:var(--muted,#a1a0a7);font-size:11px;line-height:1.3;padding:0 10px 9px;text-align:left}

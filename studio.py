@@ -68,7 +68,7 @@ def catalog(archive,previous):
     world=get('/api/cosmetics?view=browser')
     heroes=[]
     for h in source['heroes']:
-        hero={k:h[k] for k in ('id','name','baseHeroId','isPersona','sets','defaultSlotModels','primaryAttribute','entitySlots','defaultCosmeticUnsupported','searchAliases','nameRu') if k in h}
+        hero={k:h[k] for k in ('id','name','baseHeroId','isPersona','sets','defaultSlotModels','primaryAttribute','entitySlots','defaultCosmeticUnsupported','searchAliases','nameRu','hasKineticGems') if k in h}
         hero['items']=[{k:i[k] for k in ('id','slot','name','rarity','isDefault','imageInventory','styleId','styleName','styleGroupId','effects','specialKind','previewUnsupported','styleUnsupported','setEntity','entityKind','cosmeticUnsupported') if k in i}
                        for i in h['items'] if i.get('slot') and not i.get('styleUnsupported')]
         hero['slots']=list(dict.fromkeys(i['slot'] for i in hero['items'] if i['slot'] not in ('persona_selector','taunt')))

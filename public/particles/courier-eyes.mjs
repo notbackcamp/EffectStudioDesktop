@@ -5,7 +5,7 @@
 const glows =
     /^(?:harlord\/)?particles\/econ\/courier\/(?:courier_eye_glow_|courier_trail_int_2012\/courier_trail_international_2012\.)/i,
   roshans =
-    /^(?:harlord\/)?particles\/econ\/courier\/courier_(?:golden_roshan|platinum_roshan|roshan_frost|roshan_lava)\//i,
+    /^(?:harlord\/)?particles\/econ\/courier\/courier_(?:golden_roshan|platinum_roshan|roshan_frost|roshan_lava|roshan_desert_sands)\//i,
   branch =
     /^(?:harlord\/)?particles\/econ\/courier\/courier_[a-z_]*roshan[a-z_]*\/[a-z_]*roshan[a-z_]*_eyes\.vpcf(?:_c)?$/i,
   both = [/^attach_eyes?$/i],

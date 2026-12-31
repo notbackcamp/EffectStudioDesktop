@@ -74,7 +74,8 @@ export function equipSet(hero, previous, set) {
   for (const part of set.items) {
     const item = hero.items.find(i => i.id === part.itemId);
     if (!item || (hero.id === 'drow_ranger' && next.arcana && item.slot === 'weapon')) continue;
-    next[item.slot] = { itemId: item.id };
+    const old = previous[item.slot];
+    next[item.slot] = old?.kineticGemId && old.itemId === item.id ? { ...old } : { itemId: item.id };
   }
   return next;
 }

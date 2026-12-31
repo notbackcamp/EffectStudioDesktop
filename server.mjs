@@ -42,7 +42,8 @@ import { heroStances, prepareSelectionStances } from './lib/hero-stances.mjs';
 import { hasTerrorbladeArcana } from './lib/terrorblade-arcana.mjs';
 import { ItemIcons } from './lib/item-icons.mjs';
 import { previewDiagnostics } from './lib/diagnostics.mjs';
-import { normalizeSelections } from './lib/namespace.mjs';
+import { normalizeSelections, addedEffects } from './lib/namespace.mjs';
+import { hasKineticGems } from './lib/kinetic-catalog.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -805,7 +806,7 @@ export function startServer({ root: serverRoot = root, port: overridePort, admin
       if (url.pathname === '/api/catalog')
         return json(res, 200, {
           ...builder.catalog,
-          ...(localAdmin && url.searchParams.get('view') === 'desktop' ? { heroes: localizeDesktopHeroes(builder.store, desktopCosmeticHeroes(builder.catalog)) } : {}),
+          ...(localAdmin && url.searchParams.get('view') === 'desktop' ? { heroes: localizeDesktopHeroes(builder.store, desktopCosmeticHeroes(builder.catalog)).map(hero => ({...hero, hasKineticGems: hasKineticGems(hero)})) } : {}),
           mode: session ? 'widget' : 'local',
           patcherReady: fs.existsSync(path.resolve(root, config.patcher)),
           viewerReady: !!config.viewer && fs.existsSync(path.resolve(root, config.viewer)),
@@ -947,7 +948,9 @@ export function startServer({ root: serverRoot = root, port: overridePort, admin
           const { effects, ...metadata } = publicPreview(job);
           return json(res, 202, metadata);
         }
-        let setRows = data.mode === 'set' ? normalizeSelections(builder, data) : null;
+        const hasItemSocket = (data.selections ?? [data]).some(row => row?.kineticGemId != null);
+        if (hasItemSocket) await prepareSelectionStances(builder, data);
+        let setRows = data.mode === 'set' || hasItemSocket ? normalizeSelections(builder, data) : null;
         const stance = setRows?.find(c => c.stance);
         if (setRows) {
           setRows = setRows.filter(c => !c.stance);
@@ -960,6 +963,7 @@ export function startServer({ root: serverRoot = root, port: overridePort, admin
         const choice = setRows
           ? { ...setRows[0] }
           : builder.choice(data.heroId, data.itemId, data.effectId, { preview: true, styleId: data.styleId });
+        if (!setRows && choice.effect?.particle) { choice.effects = addedEffects(choice, [choice.effect], data); choice.effect = choice.effects[0]; }
         if (stance && stance.hero.id !== choice.hero.id) throw new Error('Preview supports one hero at a time');
         if (stance) {
           choice.stanceId = stance.stance.selection ?? stance.stance.id;

@@ -71,6 +71,7 @@ try {
       (!caps.invokerPersonaRuntimeV2 ||
         !caps.healthyLocomotionV1 ||
         !caps.testerScopedVolumesV1 ||
+        !caps.wearableEtherealScopeV1 ||
         !caps.lifestealerHealthyRuntimeV1 ||
         !caps.testerRuntimeBindingsV3 ||
         !caps.wearableControlPointPositionsV1 ||

@@ -18,7 +18,7 @@ internal static class ItemHitboxScope
         string HitboxSet,
         string Report,
         Particle[] Particles,
-        Dictionary<string, string>? Meshes = null, bool Snowball = false, bool MorphBody = false, string? BladeSnapshot = null
+        Dictionary<string, string>? Meshes = null, bool Snowball = false, bool MorphBody = false, string? BladeSnapshot = null, bool WearableEthereal = false
     );
 
     // Verified Crownfall (Featherfall) profile. The feathers are models with their own motion and a
@@ -200,6 +200,41 @@ internal static class ItemHitboxScope
         return changed;
     }
 
+    // Ordinary wearable versions of courier effects must never sample the
+    // courier's feet, ground, or hero-origin spheres. Retain the authored
+    // rendering/color/emission and child inheritance, but anchor every direct
+    // rendered emitter to the named volume of this selected wearable.
+    static void PrepareWearableEthereal(KVObject data)
+    {
+        var inits = data.TryGetValue("m_Initializers", out var oldInits)
+            ? oldInits.Values.ToArray() : System.Array.Empty<KVObject>();
+        string Class(KVObject op) => op.TryGetValue("_class", out var cls) ? cls.ToString(null) : "";
+        bool parent = inits.Any(op => Class(op) is "C_INIT_CreateFromParentParticles" or "C_INIT_InitFromParentKilled");
+        bool ActiveModel(KVObject op) => Class(op) == "C_INIT_CreateOnModel"
+            && (!op.TryGetValue("m_bDisableOperator", out var disabled) || !disabled.ToBoolean(null));
+        bool model = inits.Any(ActiveModel);
+        foreach (var op in inits.Where(ActiveModel))
+            // Earlier Source 2 definitions also used this legacy control-point
+            // field (Desert Sands uses CP4). The selected geometry is on CP0.
+            op.Remove("m_nControlPointNumber");
+        bool rendered = data.TryGetValue("m_Renderers", out var renderers) && renderers.Count > 0
+            && data.TryGetValue("m_Emitters", out var emitters) && emitters.Count > 0;
+        // Keep container and parent-inherited child particles, whose positions
+        // already originate from a scoped emitter, but disable their floor snap.
+        bool direct = model || (rendered && !parent);
+        var keep = inits.Where(op => Class(op) != "C_INIT_PositionPlaceOnGround" &&
+            (!direct || ((Class(op) != "C_INIT_CreateOnModel" || ActiveModel(op)) && Class(op) is not ("C_INIT_CreateWithinSphere" or "C_INIT_RingWave"
+                or "C_INIT_PositionOffset")))).ToList();
+        if (direct && !model)
+            keep.Insert(0, R(("_class",new KVObject("C_INIT_CreateOnModel"))));
+        if (direct || keep.Count != inits.Length)
+            data["m_Initializers"] = A(keep);
+        if (direct && data.TryGetValue("m_Operators", out var ops))
+            data["m_Operators"] = A(ops.Values.Where(op => Class(op) is not (
+                "C_OP_PositionLock" or "C_OP_SetToCP" or "C_OP_DampenToCP"
+                or "C_OP_MovementLoopInsideSphere" or "C_OP_MovementRotateParticleAroundAxis")));
+    }
+
     public static void Run(string manifest)
     {
         var q = JsonSerializer.Deserialize<Request>(
@@ -243,6 +278,8 @@ internal static class ItemHitboxScope
                         data.Remove("m_hSnapshot");data.Remove("m_nSnapshotControlPoint");
                     }
                 }
+                if (q.WearableEthereal)
+                    PrepareWearableEthereal(particle.Data);
                 changed += Patch(particle.Data, q.HitboxSet);
                 particles.Add((p, r, File.ReadAllBytes(p.Input)));
             }

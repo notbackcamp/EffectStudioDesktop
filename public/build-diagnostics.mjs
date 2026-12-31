@@ -137,6 +137,8 @@ const prefixes = [
 ].sort((a,b)=>b[0].length-a[0].length);
 const engToRu = new Map([...exact].map(([ru,en])=>[en,ru]));
 const englishNative = new Map([
+  ['Unavailable item kinetic gem','Кинетический гем предмета недоступен'],
+  ['Kinetic gems require a hero wearable','Кинетический гем можно поставить только в предмет героя'],
   ['Build failed','Сбой сборки'], ['Unknown cosmetic','Неизвестная косметика'],
   ['Unknown cosmetic style','Неизвестный стиль косметики'],
   ['Unknown hero','Герой не найден'], ['Unknown item','Предмет не найден'],
@@ -152,6 +154,7 @@ const untranslated = 'Untranslated native diagnostic. Use “Copy original diagn
 const hasCyrillic = text => /[А-Яа-яЁё]/u.test(text);
 
 function convertEn(value, depth = 0) {
+  if (/^Kinetic gem conflict: /.test(value)) return value.replace(/Кинетический:\s*/gi,'');
   if (!value) return value;
   if (depth > 8) return hasCyrillic(value) ? untranslated : value;
   if (exact.has(value)) return exact.get(value);
@@ -217,6 +220,10 @@ function convertEn(value, depth = 0) {
   return untranslated;
 }
 function convertRu(value) {
+  const kineticConflict=value.match(/^Kinetic gem conflict: (.+) \((.+)\)\. Select only one or set an explicit priority\.$/);
+  if(kineticConflict) return 'Конфликт кинетических гемов: '+kineticConflict[1]+' ('+kineticConflict[2]+'). Сними один из конфликтующих гемов.';
+  const missingGem=value.match(/^Unavailable kinetic gem for ([\w-]+): ([\w-]+)$/);
+  if(missingGem) return 'Кинетический гем недоступен для героя '+missingGem[1]+': '+missingGem[2];
   if (englishNative.has(value)) return englishNative.get(value);
   if (engToRu.has(value)) return engToRu.get(value);
   const bilingual=value.match(/^([^А-Яа-яЁё\r\n]+?) \/ ([А-Яа-яЁё][\s\S]*)$/u);
